@@ -27,7 +27,7 @@ Because the repo is public, nothing committed here (including this file) should 
 
 This repository is public and open source, and CodeRabbit reviews every pull request.
 
-Never commit personal information. That covers local paths and home directories, machine and host names, IP addresses, email addresses, credentials and tokens, names of private repositories or organisations, and anything about the maintainer's other projects or clients. Check every diff for it before committing, docs and test fixtures included.
+Never commit personal information. That covers local paths and home directories, machine and host names, IP addresses, email addresses, credentials and tokens, names of private repositories or organisations, and anything about the maintainer's other projects or clients. Check every diff for it before committing, docs and test fixtures included. The exception is authorship: the author name and contact email in the gemspec, `LICENSE` and `CODE_OF_CONDUCT.md` are public metadata and stay.
 
 ## Commands
 
@@ -85,15 +85,13 @@ Tests that touch the UUID delete `tmp/chrome_devtools_uuid` in `setup` to start 
 
 Ruby ≥ 4.0.10, Rails ~> 8.0 (>= 8.0.2).
 
-## CI standard
+## CI conventions
 
-The workflows in `.github/workflows/` and `.github/dependabot.yml` follow a fleet-wide
-standard rather than this repo's own taste: `docs/ci-standard.md` in the
-`6temes/claude-plugins` repo. It records each invariant next to the failure that
-motivated it — the shared chassis (trigger, concurrency, permissions, per-job
-timeouts, pinned service images), the matrix vocabulary, and the single Dependabot
-shape.
+The workflows in `.github/workflows/` and `.github/dependabot.yml` follow deliberate conventions; keep them when changing either file:
 
-Read it before changing either file. Several invariants look arbitrary until you know
-what broke without them, and `bin/ci-conformance` in that repo will flag a working tree
-that drifts.
+- `ci.yml` runs on a push to any branch (not tags) and is called by `release.yml` (`workflow_call`), so the tagged commit passes the same checks before it publishes.
+- `ci.yml` groups concurrency by workflow and ref, and cancels superseded runs everywhere except `main`.
+- Permissions are least-privilege: `contents: read` by default, with `id-token: write` only on the `publish` job (trusted publishing) and write access only where Release Drafter needs it.
+- The `lint`, `test` and `publish` jobs set `timeout-minutes`.
+- Every action is pinned to a commit SHA with its version in a trailing comment; Dependabot updates those pins.
+- Dependabot runs weekly for `bundler` (lockfile-only, minor and patch grouped) and `github-actions` (all grouped).
